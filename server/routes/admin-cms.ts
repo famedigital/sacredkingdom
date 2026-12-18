@@ -172,6 +172,13 @@ adminCmsRouter.patch('/admin/blog/:id', requireAuth(Permissions.BLOG_EDIT), asyn
   const supabase = createAdminClient();
   const payload = { ...req.body, updated_at: new Date().toISOString() };
   const { data, error } = await supabase.from('blog_posts').update(payload).eq('id', req.params.id).select().single();
+  if (error && isDbUnreachable(error)) {
+    const idx = localStore.posts.findIndex((p) => p.id === req.params.id);
+    if (idx >= 0) {
+      localStore.posts[idx] = { ...localStore.posts[idx], ...payload };
+      return res.json({ post: localStore.posts[idx] });
+    }
+  }
   if (error) return res.status(500).json({ error: error.message });
   return res.json({ post: data });
 });
@@ -211,6 +218,13 @@ adminCmsRouter.post('/admin/hero-slides', requireAuth(Permissions.SETTINGS_EDIT)
 adminCmsRouter.patch('/admin/hero-slides/:id', requireAuth(Permissions.SETTINGS_EDIT), async (req, res) => {
   const supabase = createAdminClient();
   const { data, error } = await supabase.from('hero_slides').update(req.body).eq('id', req.params.id).select().single();
+  if (error && isDbUnreachable(error)) {
+    const idx = localStore.heroSlides.findIndex((s) => s.id === req.params.id);
+    if (idx >= 0) {
+      localStore.heroSlides[idx] = { ...localStore.heroSlides[idx], ...req.body };
+      return res.json({ slide: localStore.heroSlides[idx] });
+    }
+  }
   if (error) return res.status(500).json({ error: error.message });
   return res.json({ slide: data });
 });
@@ -218,16 +232,25 @@ adminCmsRouter.patch('/admin/hero-slides/:id', requireAuth(Permissions.SETTINGS_
 adminCmsRouter.delete('/admin/hero-slides/:id', requireAuth(Permissions.SETTINGS_EDIT), async (req, res) => {
   const supabase = createAdminClient();
   const { error } = await supabase.from('hero_slides').delete().eq('id', req.params.id);
+  if (error && isDbUnreachable(error)) {
+    localStore.heroSlides = localStore.heroSlides.filter((s) => s.id !== req.params.id);
+    return res.json({ success: true });
+  }
   if (error) return res.status(500).json({ error: error.message });
   return res.json({ success: true });
 });
 
 // --- Content Pages & FAQs ---
+const localContentPages: Record<string, any> = {};
+
 adminCmsRouter.get('/admin/content', requireAuth(), async (req, res) => {
   const supabase = createAdminClient();
   const type = String(req.query.type || '');
   const query = supabase.from('content_pages').select('*');
   const { data, error } = type ? await query.eq('page_type', type).maybeSingle() : await query;
+  if (error && isDbUnreachable(error)) {
+    return res.json({ data: type ? localContentPages[type] || null : Object.values(localContentPages) });
+  }
   if (error) return res.status(500).json({ error: error.message });
   return res.json({ data });
 });
@@ -245,6 +268,10 @@ adminCmsRouter.post('/admin/content', requireAuth(Permissions.SETTINGS_EDIT), as
     )
     .select()
     .single();
+  if (error && isDbUnreachable(error)) {
+    localContentPages[page_type] = { page_type, content, metadata: metadata || {}, is_active, updated_at: new Date().toISOString() };
+    return res.json({ data: localContentPages[page_type] });
+  }
   if (error) return res.status(500).json({ error: error.message });
   return res.json({ data });
 });

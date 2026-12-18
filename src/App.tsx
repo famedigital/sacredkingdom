@@ -30,6 +30,8 @@ const AdminLoginPage = lazy(() => import('@/pages/admin/AdminLoginPage').then((m
 const AdminForgotPasswordPage = lazy(() => import('@/pages/admin/AdminLoginPage').then((m) => ({ default: m.AdminForgotPasswordPage })));
 const AdminShell = lazy(() => import('@/components/admin/AdminShell').then((m) => ({ default: m.AdminShell })));
 const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })));
+const AdminFinancePage = lazy(() => import('@/pages/admin/AdminFinancePage').then((m) => ({ default: m.AdminFinancePage })));
+const AdminHomepageStudio = lazy(() => import('@/pages/admin/AdminHomepageStudio').then((m) => ({ default: m.AdminHomepageStudio })));
 const AdminToursPage = lazy(() => import('@/pages/admin/AdminToursPage').then((m) => ({ default: m.AdminToursPage })));
 const AdminOpsClientsPage = lazy(() => import('@/pages/admin/AdminOpsClientsPage').then((m) => ({ default: m.AdminOpsClientsPage })));
 const AdminOpsClientFilePage = lazy(() => import('@/pages/admin/AdminOpsClientFilePage').then((m) => ({ default: m.AdminOpsClientFilePage })));
@@ -171,6 +173,8 @@ export function App() {
             <Route path="/admin" element={<AdminShell />}>
               <Route index element={<Navigate to="/admin/dashboard" replace />} />
               <Route path="dashboard" element={<AdminDashboardPage />} />
+              <Route path="finance" element={<AdminFinancePage />} />
+              <Route path="homepage" element={<AdminHomepageStudio />} />
               <Route path="docs" element={<AdminDocsPage />} />
               <Route path="hero" element={<AdminHeroPage />} />
               <Route path="tours" element={<AdminToursPage />} />

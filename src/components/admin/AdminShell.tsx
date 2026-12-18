@@ -15,6 +15,8 @@ import {
   Users,
   BookOpen,
   ExternalLink,
+  Home,
+  Wallet,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { apiFetch } from '@/lib/api';
@@ -32,6 +34,7 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
     title: 'Overview',
     items: [
       { label: 'Dashboard', to: '/admin/dashboard', icon: LayoutDashboard },
+      { label: 'Finance & P&L', to: '/admin/finance', icon: Wallet },
       { label: 'Docs & Manual', to: '/admin/docs', icon: BookOpen },
     ],
   },
@@ -39,7 +42,8 @@ const NAV_SECTIONS: { title: string; items: NavItem[] }[] = [
     title: 'Website Content',
     items: [
       { label: 'Hero Slides', to: '/admin/hero', icon: Images },
-      { label: 'Tours', to: '/admin/tours', icon: MapPin },
+      { label: 'Homepage', to: '/admin/homepage', icon: Home },
+      { label: 'Tours Studio', to: '/admin/tours', icon: MapPin },
       { label: 'Journal / Blog', to: '/admin/blog', icon: FileText },
       { label: 'Media Library', to: '/admin/media', icon: Image },
     ],

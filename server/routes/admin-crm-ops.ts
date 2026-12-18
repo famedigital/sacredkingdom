@@ -434,10 +434,85 @@ adminCrmOpsRouter.delete('/admin/operations/:resource/:id', requireAuth(Permissi
   return res.json({ success: true });
 });
 
+// --- Finance P&L & Receivables ---
+adminCrmOpsRouter.get('/admin/finance/summary', requireAuth(), async (_req, res) => {
+  try {
+    const supabase = createAdminClient();
+    const [bRes, pRes, eRes] = await Promise.all([
+      supabase.from('bookings').select('*').order('travel_date', { ascending: false }),
+      supabase.from('ops_payments').select('*'),
+      supabase.from('ops_expenses').select('*'),
+    ]);
+
+    const bookings = (bRes.error && isDbUnreachable(bRes.error)) ? localStore.bookings : (bRes.data || []);
+    const payments = (pRes.error && isDbUnreachable(pRes.error)) ? (localStore.rosters.payments || []) : (pRes.data || []);
+    const expenses = (eRes.error && isDbUnreachable(eRes.error)) ? (localStore.rosters.expenses || []) : (eRes.data || []);
+
+    const validBookings = bookings.filter((b) => b.status !== 'cancelled');
+    const totalGross = validBookings.reduce((s, b) => s + Number(b.total_amount || 0), 0);
+    const totalCollected = payments.filter((p) => p.status !== 'refunded').reduce((s, p) => s + Number(p.amount || 0), 0);
+    const totalExpenses = expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+    const accountsReceivable = Math.max(0, totalGross - totalCollected);
+    const netProfit = totalGross - totalExpenses;
+
+    const expenseByCategory: Record<string, number> = {};
+    for (const e of expenses) {
+      const cat = String(e.category || 'misc').toLowerCase();
+      expenseByCategory[cat] = (expenseByCategory[cat] || 0) + Number(e.amount || 0);
+    }
+
+    const bookingLedgers = validBookings.map((b) => {
+      const gross = Number(b.total_amount || 0);
+      const paid = payments.filter((p) => p.booking_id === b.id && p.status !== 'refunded').reduce((s, p) => s + Number(p.amount || 0), 0);
+      const exp = expenses.filter((e) => e.booking_id === b.id).reduce((s, e) => s + Number(e.amount || 0), 0);
+      const balance = Math.max(0, gross - paid);
+      const margin = gross > 0 ? Math.round(((gross - exp) / gross) * 100) : 0;
+      return {
+        id: b.id,
+        booking_number: b.booking_number,
+        client_id: b.client_id,
+        client_name: b.client_name,
+        travel_date: b.travel_date,
+        travelers: b.number_of_travelers || 2,
+        status: b.status,
+        gross,
+        paid,
+        balance,
+        expenses: exp,
+        marginPct: margin,
+      };
+    });
+
+    return res.json({
+      totalGross,
+      totalCollected,
+      accountsReceivable,
+      totalExpenses,
+      netProfit,
+      netMarginPct: totalGross > 0 ? Math.round((netProfit / totalGross) * 100) : 0,
+      expenseByCategory,
+      bookingLedgers,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: (err as Error).message });
+  }
+});
+
 // --- Settings & Users ---
+const localSettings: Record<string, any> = {
+  company_name: 'Sacred Kingdom Travel',
+  company_tagline: 'Experience Bhutan like never before',
+  company_email: 'info@sacredkingdom.travel',
+  company_phone: '+975 17 00 00 00',
+  company_address: 'Thimphu, Kingdom of Bhutan',
+};
+
 adminCrmOpsRouter.get('/admin/settings', requireAuth(Permissions.SETTINGS_READ), async (_req, res) => {
   const supabase = createAdminClient();
   const { data, error } = await supabase.from('site_settings').select('*');
+  if (error && isDbUnreachable(error)) {
+    return res.json({ settings: Object.entries(localSettings).map(([key, value]) => ({ key, value })) });
+  }
   if (error) return res.status(500).json({ error: error.message });
   return res.json({ settings: data || [] });
 });
@@ -446,6 +521,12 @@ adminCrmOpsRouter.post('/admin/settings', requireAuth(Permissions.SETTINGS_EDIT)
   const supabase = createAdminClient();
   const entries = Array.isArray(req.body?.entries) ? req.body.entries : [req.body];
   const { error } = await supabase.from('site_settings').upsert(entries, { onConflict: 'key' });
+  if (error && isDbUnreachable(error)) {
+    for (const item of entries) {
+      if (item?.key) localSettings[item.key] = item.value;
+    }
+    return res.json({ success: true });
+  }
   if (error) return res.status(500).json({ error: error.message });
   return res.json({ success: true });
 });
@@ -456,6 +537,11 @@ adminCrmOpsRouter.get('/admin/users', requireAuth(Permissions.USER_READ), async 
     .from('admin_users')
     .select('id, email, name, role, permissions, is_active, last_login, created_at')
     .order('created_at', { ascending: false });
+  if (error && isDbUnreachable(error)) {
+    return res.json({
+      users: localStore.users.map(({ password_hash: _pw, ...rest }) => rest),
+    });
+  }
   if (error) return res.status(500).json({ error: error.message });
   return res.json({ users: data || [] });
 });
