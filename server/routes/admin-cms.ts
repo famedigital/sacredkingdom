@@ -6,6 +6,7 @@ import { Permissions, requireAuth } from '../lib/rbac.js';
 import { deleteFromCloudinary, uploadBufferToCloudinary } from '../lib/cloudinary.js';
 import { upsertMasterClient } from '../lib/clients.js';
 import { isDbUnreachable, localStore } from '../lib/local-store.js';
+import { invalidateRamCache } from '../lib/ram-cache.js';
 
 export const adminCmsRouter = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024 } });
@@ -54,9 +55,11 @@ adminCmsRouter.post('/admin/tours', requireAuth(Permissions.TOUR_CREATE), async 
   if (error && isDbUnreachable(error)) {
     const item = { id: `skt-${Date.now()}`, ...payload };
     localStore.tours.unshift(item);
+    invalidateRamCache('public:');
     return res.status(201).json({ tour: item });
   }
   if (error) return res.status(500).json({ error: error.message });
+  invalidateRamCache('public:');
   return res.status(201).json({ tour: data });
 });
 
@@ -80,10 +83,12 @@ adminCmsRouter.patch('/admin/tours/:id', requireAuth(Permissions.TOUR_EDIT), asy
     const idx = localStore.tours.findIndex((t) => t.id === req.params.id);
     if (idx >= 0) {
       localStore.tours[idx] = { ...localStore.tours[idx], ...payload };
+      invalidateRamCache('public:');
       return res.json({ tour: localStore.tours[idx] });
     }
   }
   if (error) return res.status(500).json({ error: error.message });
+  invalidateRamCache('public:');
   return res.json({ tour: data });
 });
 

@@ -75,6 +75,7 @@ export function AdminToursPage() {
       setEditing(null);
       setIsNew(false);
       qc.invalidateQueries({ queryKey: ['admin', 'tours'] });
+      qc.invalidateQueries({ queryKey: ['public'] });
     },
     onError: (e) => toast.error((e as Error).message),
   });
@@ -82,7 +83,10 @@ export function AdminToursPage() {
   const toggleField = useMutation({
     mutationFn: ({ id, patch }: { id: string; patch: Record<string, unknown> }) =>
       apiFetch(`/api/admin/tours/${id}`, { method: 'PATCH', body: JSON.stringify(patch) }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['admin', 'tours'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['admin', 'tours'] });
+      qc.invalidateQueries({ queryKey: ['public'] });
+    },
   });
 
   const deleteTour = useMutation({
@@ -590,29 +594,78 @@ export function AdminToursPage() {
                   ))}
                 </div>
               ) : tab === 'inclusions' ? (
-                <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                  {(
-                    [
-                      ['highlights', 'Highlights (1 per line)'],
-                      ['included_items', 'Included Items (1 per line)'],
-                      ['excluded_items', 'Excluded Items (1 per line)'],
-                    ] as const
-                  ).map(([field, label]) => (
-                    <div key={field}>
-                      <label className="text-[11px] text-[#C4B896] uppercase">{label}</label>
-                      <textarea
-                        rows={10}
-                        value={(editing[field] || []).join('\n')}
-                        onChange={(e) =>
-                          setEditing({
-                            ...editing,
-                            [field]: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean),
-                          })
-                        }
-                        className="mt-2 w-full rounded-xl border border-[#C4A35A]/25 bg-[#0A0A0A] p-3 text-xs leading-relaxed"
-                      />
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                    {(
+                      [
+                        ['highlights', 'Highlights (1 per line)'],
+                        ['included_items', 'Included Items (1 per line)'],
+                        ['excluded_items', 'Excluded Items (1 per line)'],
+                      ] as const
+                    ).map(([field, label]) => (
+                      <div key={field}>
+                        <label className="text-[11px] text-[#C4B896] uppercase">{label}</label>
+                        <textarea
+                          rows={8}
+                          value={(editing[field] || []).join('\n')}
+                          onChange={(e) =>
+                            setEditing({
+                              ...editing,
+                              [field]: e.target.value.split('\n').map((s) => s.trim()).filter(Boolean),
+                            })
+                          }
+                          className="mt-2 w-full rounded-xl border border-[#C4A35A]/25 bg-[#0A0A0A] p-3 text-xs leading-relaxed"
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Tour FAQs */}
+                  <div className="border-t border-white/10 pt-5">
+                    <div className="flex items-center justify-between">
+                      <label className="text-[11px] text-[#C4B896] uppercase">Tour FAQs ({(editing.faqs || []).length})</label>
+                      <button
+                        type="button"
+                        onClick={() => setEditing({ ...editing, faqs: [...(editing.faqs || []), { question: '', answer: '' }] })}
+                        className="inline-flex items-center gap-1 rounded-full border border-[#C4A35A]/40 px-3 py-1 text-[11px] text-[#E8D5A3] uppercase"
+                      >
+                        <Plus className="h-3 w-3" /> Add FAQ
+                      </button>
                     </div>
-                  ))}
+                    <div className="mt-3 space-y-3">
+                      {(editing.faqs || []).map((faq, idx) => (
+                        <div key={idx} className="grid grid-cols-1 gap-2 rounded-xl border border-white/10 bg-[#0A0A0A] p-3 md:grid-cols-12">
+                          <input
+                            value={faq.question}
+                            onChange={(e) => {
+                              const next = [...(editing.faqs || [])];
+                              next[idx] = { ...faq, question: e.target.value };
+                              setEditing({ ...editing, faqs: next });
+                            }}
+                            placeholder="Question"
+                            className="rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-xs md:col-span-5"
+                          />
+                          <input
+                            value={faq.answer}
+                            onChange={(e) => {
+                              const next = [...(editing.faqs || [])];
+                              next[idx] = { ...faq, answer: e.target.value };
+                              setEditing({ ...editing, faqs: next });
+                            }}
+                            placeholder="Answer"
+                            className="rounded-lg border border-white/10 bg-[#121212] px-3 py-2 text-xs md:col-span-6"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setEditing({ ...editing, faqs: (editing.faqs || []).filter((_, i) => i !== idx) })}
+                            className="flex items-center justify-center rounded-lg text-red-400 md:col-span-1"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <div className="space-y-6">

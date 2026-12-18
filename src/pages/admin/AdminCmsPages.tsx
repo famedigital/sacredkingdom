@@ -144,6 +144,7 @@ export function AdminBlogPage() {
       toast.success(isNew ? 'Journal article published' : 'Article updated');
       setEditing(null);
       qc.invalidateQueries({ queryKey: ['admin', 'blog'] });
+      qc.invalidateQueries({ queryKey: ['public'] });
     },
   });
 
