@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Building2, Check, Clock, Mountain, Printer, Sparkles, Utensils, X } from 'lucide-react';
 import { usePublicTour } from '@/hooks/usePublicData';
-import { focalToObjectPosition, formatCurrency } from '@/lib/utils';
+import { focalToObjectPosition, formatCurrency, optimizeCloudinaryUrl } from '@/lib/utils';
 import { MagneticButton } from '@/components/motion/KineticPrimitives';
 import { TourCard2027 } from '@/components/public/TourCard2027';
 import { FALLBACK_TOURS } from '@/lib/fallback-data';
@@ -17,7 +17,17 @@ export function TourDetailPage({
   const [guests, setGuests] = useState(2);
 
   const fallback = FALLBACK_TOURS.find((t) => t.slug === slug);
-  const tour = data?.tour || fallback;
+  const tour = data?.tour
+    ? {
+        ...fallback,
+        ...data.tour,
+        long_description: data.tour.long_description || fallback?.long_description,
+        highlights: data.tour.highlights?.length ? data.tour.highlights : fallback?.highlights,
+        itinerary: data.tour.itinerary?.length ? data.tour.itinerary : fallback?.itinerary,
+        included_items: data.tour.included_items?.length ? data.tour.included_items : fallback?.included_items,
+        excluded_items: data.tour.excluded_items?.length ? data.tour.excluded_items : fallback?.excluded_items,
+      }
+    : fallback;
 
   if (isLoading && !tour) {
     return (
@@ -49,8 +59,9 @@ export function TourDetailPage({
       {/* Hero */}
       <section className="relative flex min-h-[72vh] items-end bg-[#0A0A0A] pt-28 pb-14 text-[#F4F1EA]">
         <img
-          src={tour.hero_image_url || tour.thumbnail_url || '/og-default.jpg'}
+          src={optimizeCloudinaryUrl(tour.hero_image_url || tour.thumbnail_url || '/og-default.jpg', 1440)}
           alt={tour.title}
+          fetchPriority="high"
           style={{ objectPosition: focalToObjectPosition(tour.hero_image_focal_x, tour.hero_image_focal_y) }}
           className="luxury-photo absolute inset-0 h-full w-full object-cover opacity-65"
         />
