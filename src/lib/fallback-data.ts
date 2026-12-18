@@ -280,29 +280,141 @@ export const FALLBACK_TESTIMONIALS = [
 export const FALLBACK_BLOG_POSTS: BlogPost[] = [
   {
     id: 'b1',
-    title: 'Understanding Bhutan’s Sustainable Development Fee & Visa',
-    slug: 'understanding-bhutan-sdf-and-visa',
-    category: 'Travel Intelligence',
-    excerpt: 'Everything international travelers need to know about the $100/night SDF, e-Visa timelines, and private lodge pairings.',
-    featured_image_url: 'https://res.cloudinary.com/hqxti5zm/image/upload/v1787140705/sacred-himalaya/place-buddha.jpg',
-    reading_time: 5,
+    title: 'The Ultimate Guide to Visiting Tiger’s Nest Monastery',
+    slug: 'ultimate-guide-tigers-nest-monastery',
+    category: 'Travel Guide',
+    author_name: 'Kinzang Coth',
+    reading_time: 7,
+    published_at: '2026-03-15',
+    excerpt: 'Perched at 3,120 meters on a sheer granite cliff, Taktsang Palphug Monastery is Bhutan’s most sacred pilgrimage—here is how to ascend in quiet comfort.',
+    featured_image_url: 'https://res.cloudinary.com/hqxti5zm/image/upload/v1787140704/sacred-himalaya/place-taktsang.jpg',
+    content: `## History & Sacred Legend
+
+Perched on a cliff face at **3,120 meters** above Paro Valley, Taktsang Palphug Monastery—known worldwide as Tiger’s Nest—dates back to the 8th century when Guru Rinpoche flew to this meditation cave on the back of a tigress.
+
+## Preparing for Your Ascent
+
+- **Best Time to Visit:** Spring (March–May) and Autumn (September–November) offer crystal skies and comfortable morning temperatures.
+- **What to Bring:** Sturdy trail shoes, breathable layers, water, and modest attire (shoulders and knees covered inside temples).
+- **The Hike:** Allow 2–3 hours ascending through blue-pine forest with a tea stop at the mid-way viewpoint overlooking the cliffside shrines.
+
+## Sacred Etiquette
+
+Cameras and phones are stored before entering the inner sanctuaries. Remove shoes at temple thresholds, maintain quiet reverence, and allow your Sacred Kingdom guide to arrange a private butter-lamp offering.`,
   },
   {
     id: 'b2',
-    title: 'A Connoisseur’s Guide to Paro & Thimphu Tshechus',
-    slug: 'connoisseur-guide-paro-thimphu-tshechu',
-    category: 'Sacred Festivals',
-    excerpt: 'When to travel, what to wear, and how to experience sacred mask dances with respectful local insight.',
-    featured_image_url: 'https://res.cloudinary.com/hqxti5zm/image/upload/v1787140694/sacred-himalaya/theme-festivals.jpg',
+    title: 'Bhutan in Spring: Rhododendrons & Sacred Tshechus',
+    slug: 'bhutan-spring-season-guide',
+    category: 'Seasonal',
+    author_name: 'Tshering Dorji',
     reading_time: 6,
+    published_at: '2026-02-20',
+    excerpt: 'When Himalayan valleys burst into crimson rhododendrons and Paro Tshechu unfurls its giant silk Thongdrel.',
+    featured_image_url: 'https://res.cloudinary.com/hqxti5zm/image/upload/v1787140707/sacred-himalaya/place-phobjikha.jpg',
+    content: `## A Kingdom in Bloom
+
+From March to May, Bhutan’s high passes—including **Dochula (3,100m)** and **Chele La (3,988m)**—explode with wild rhododendrons, magnolias, and Himalayan orchids.
+
+## Spring Festival Highlights
+
+- **Punakha Drubchen & Tshechu:** Dramatic 17th-century militia reenactments beside the emerald Pho Chhu river.
+- **Paro Tshechu:** Five days of sacred mask dances culminating in the dawn unfurling of the giant silk Thongdrel.
+
+## Recommended Spring Routes
+
+Pair Paro, Thimphu, and Punakha with the Druk Path ridge trek or an overnight in Phobjikha before the Black-necked Cranes migrate north.`,
   },
   {
     id: 'b3',
+    title: 'Understanding Gross National Happiness & High-Value Tourism',
+    slug: 'understanding-gross-national-happiness-bhutan',
+    category: 'Culture',
+    author_name: 'Kinzang Coth',
+    reading_time: 6,
+    published_at: '2026-01-10',
+    excerpt: 'Explore Bhutan’s constitutional philosophy that prioritizes wellbeing, 70% forest cover, and cultural preservation over mass tourism.',
+    featured_image_url: 'https://res.cloudinary.com/hqxti5zm/image/upload/v1787140705/sacred-himalaya/place-buddha.jpg',
+    content: `## The Four Pillars of GNH
+
+Articulated by the Fourth Druk Gyalpo in the 1970s, Gross National Happiness guides every policy in Bhutan across four pillars: sustainable socio-economic development, environmental conservation, cultural preservation, and good governance.
+
+## Why Bhutan Remains Carbon-Negative
+
+Bhutan’s constitution mandates at least 60% forest cover for all time—currently exceeding **70%**. The Sustainable Development Fee ($100/night) directly funds free healthcare, education, and carbon-negative conservation.`,
+  },
+  {
+    id: 'b4',
+    title: 'A Connoisseur’s Guide to Bhutanese Cuisine',
+    slug: 'beginners-guide-bhutanese-cuisine',
+    category: 'Food & Culture',
+    author_name: 'Sonam Choden',
+    reading_time: 5,
+    published_at: '2025-12-05',
+    excerpt: 'From fiery Ema Datshi and nutty Paro red rice to warm Suja butter tea and farmhouse dining.',
+    featured_image_url: 'https://res.cloudinary.com/hqxti5zm/image/upload/v1787140706/sacred-himalaya/place-dochula.jpg',
+    content: `## Ema Datshi & Red Rice
+
+Bhutan’s national dish pairs fresh green or dried red chilies with artisanal farmhouse cheese (*datshi*), served alongside nutty Paro valley red rice.
+
+## Must-Try Specialties
+
+- **Momos:** Hand-folded Tibetan-Bhutanese dumplings stuffed with cheese, greens, or spiced beef.
+- **Kewa Datshi:** Comforting potato and cheese stew—ideal for milder palates.
+- **Suja & Ara:** Traditional salted butter tea and warm artisanal grain spirit offered at village welcomes.`,
+  },
+  {
+    id: 'b5',
+    title: 'Understanding Bhutan’s Sustainable Development Fee & Visa',
+    slug: 'understanding-bhutan-sdf-and-visa',
+    category: 'Travel Intelligence',
+    author_name: 'Kinzang Coth',
+    reading_time: 5,
+    published_at: '2026-04-02',
+    excerpt: 'Everything international travelers need to know about the $100/night SDF, e-Visa timelines, and private lodge pairings.',
+    featured_image_url: 'https://res.cloudinary.com/hqxti5zm/image/upload/v1787140710/sacred-himalaya/place-punakha.jpg',
+    content: `## How the SDF & Visa Work
+
+Every international visitor contributes **USD 100 per night** toward Bhutan’s Sustainable Development Fee alongside a one-time **USD 40 e-Visa fee**. Sacred Kingdom Travel processes all clearances directly with the Department of Tourism once your itinerary and passport copy are confirmed.
+
+## Drukair & Bhutan Airlines
+
+Flights into Paro (PBH) operate from Bangkok, Singapore, New Delhi, Kathmandu, and Dubai. We coordinate your aviation tickets alongside your visa so arrival is effortless.`,
+  },
+  {
+    id: 'b6',
+    title: 'A Connoisseur’s Guide to Paro & Thimphu Tshechus',
+    slug: 'connoisseur-guide-paro-thimphu-tshechu',
+    category: 'Sacred Festivals',
+    author_name: 'Tshering Dorji',
+    reading_time: 6,
+    published_at: '2026-05-14',
+    excerpt: 'When to travel, what to wear, and how to experience sacred mask dances with respectful local insight.',
+    featured_image_url: 'https://res.cloudinary.com/hqxti5zm/image/upload/v1787140694/sacred-himalaya/theme-festivals.jpg',
+    content: `## Why Tshechus Matter
+
+Tshechus are living 17th-century spiritual dramas performed by monks and lay communities inside fortress courtyards. Attending a Tshechu is believed to bestow blessings and cleanse negative karma.
+
+## Booking Windows
+
+Because Bhutan’s flagship lodges and Drukair seats sell out 6–9 months ahead for Paro (Spring) and Thimphu (Autumn) Tshechus, early reservation is essential.`,
+  },
+  {
+    id: 'b7',
     title: 'Five-Star Sanctuaries: Comparing Amankora, Six Senses & COMO Uma',
     slug: 'comparing-amankora-six-senses-como-uma',
     category: 'Luxury Stays',
+    author_name: 'Kinzang Coth',
+    reading_time: 7,
+    published_at: '2026-06-18',
     excerpt: 'How to combine Bhutan’s premier architectural lodges across western and central valleys.',
     featured_image_url: 'https://res.cloudinary.com/hqxti5zm/image/upload/v1787140703/sacred-himalaya/tour-wellness-retreat.jpg',
-    reading_time: 7,
+    content: `## Amankora vs. Six Senses vs. COMO Uma
+
+Bhutan offers one of Asia’s most extraordinary collections of multi-valley luxury circuits. **Amankora** excels in serene rammed-earth minimalism; **Six Senses Bhutan** offers dramatic sky-palace architecture and holistic wellness; **COMO Uma** pairs intimate villas with award-winning cuisine.
+
+## Tailored Circuits
+
+Our directors frequently blend properties—pairing Six Senses Thimphu with COMO Uma Punakha and Gangtey Lodge—to match each valley’s distinct character.`,
   },
 ];

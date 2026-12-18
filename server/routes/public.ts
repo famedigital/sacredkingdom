@@ -3,6 +3,7 @@ import { createAdminClient } from '../lib/supabase.js';
 import { getBrandInfo, normalizeCompanyName } from '../lib/brand.js';
 import { upsertMasterClient } from '../lib/clients.js';
 import { sendMail } from '../lib/email.js';
+import { isDbUnreachable, localStore } from '../lib/local-store.js';
 
 export const publicRouter = Router();
 
@@ -60,6 +61,17 @@ publicRouter.get('/public/home', async (_req, res) => {
         .in('page_type', ['home', 'about', 'contact', 'faq']),
       getBrandInfo(),
     ]);
+
+    if (toursRes.error && isDbUnreachable(toursRes.error)) {
+      return res.json({
+        brand,
+        heroSlides: localStore.heroSlides,
+        featuredTours: localStore.tours,
+        testimonials: [],
+        journalPosts: localStore.posts,
+        content: {},
+      });
+    }
 
     const contentMap: Record<string, unknown> = {};
     for (const row of contentRes.data || []) {
@@ -150,10 +162,11 @@ publicRouter.get('/public/blog', async (_req, res) => {
       .eq('is_published', true)
       .order('published_at', { ascending: false });
 
+    if (error && isDbUnreachable(error)) return res.json({ posts: localStore.posts });
     if (error) return res.status(500).json({ error: error.message });
-    return res.json({ posts: data || [] });
+    return res.json({ posts: (data && data.length > 0) ? data : localStore.posts });
   } catch (err) {
-    return res.status(500).json({ error: (err as Error).message });
+    return res.json({ posts: localStore.posts });
   }
 });
 
@@ -166,11 +179,19 @@ publicRouter.get('/public/blog/:slug', async (req, res) => {
       .eq('slug', req.params.slug)
       .maybeSingle();
 
+    if (error && isDbUnreachable(error)) {
+      const local = localStore.posts.find((p) => p.slug === req.params.slug);
+      return local ? res.json({ post: local }) : res.status(404).json({ error: 'Post not found' });
+    }
     if (error) return res.status(500).json({ error: error.message });
-    if (!post) return res.status(404).json({ error: 'Post not found' });
+    if (!post) {
+      const local = localStore.posts.find((p) => p.slug === req.params.slug);
+      return local ? res.json({ post: local }) : res.status(404).json({ error: 'Post not found' });
+    }
     return res.json({ post });
-  } catch (err) {
-    return res.status(500).json({ error: (err as Error).message });
+  } catch {
+    const local = localStore.posts.find((p) => p.slug === req.params.slug);
+    return local ? res.json({ post: local }) : res.status(404).json({ error: 'Post not found' });
   }
 });
 

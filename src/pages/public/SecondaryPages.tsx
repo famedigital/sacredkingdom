@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, ChevronDown, Mail, MapPin, Phone, Plane, Send, ShieldCheck, Sun } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ChevronDown, Clock, Mail, MapPin, Phone, Plane, Send, ShieldCheck, Sun, User } from 'lucide-react';
+import { marked } from 'marked';
 import { toast } from 'sonner';
 import { apiFetch } from '@/lib/api';
 import { usePublicBlog, usePublicBlogPost } from '@/hooks/usePublicData';
@@ -165,7 +166,11 @@ export function ContactPage() {
 
 export function JournalPage() {
   const { data, isLoading } = usePublicBlog();
+  const [cat, setCat] = useState('All');
   const posts = (data?.posts && data.posts.length > 0) ? data.posts : FALLBACK_BLOG_POSTS;
+  const categories = useMemo(() => ['All', ...Array.from(new Set(posts.map((p) => p.category || 'Journal')))], [posts]);
+  const filtered = cat === 'All' ? posts : posts.filter((p) => (p.category || 'Journal') === cat);
+
   return (
     <div className="wash-paper min-h-screen">
       <PagePhotoHero
@@ -177,21 +182,42 @@ export function JournalPage() {
       />
 
       <div className="container py-16">
+        <div className="mb-8 flex flex-wrap gap-2">
+          {categories.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setCat(c)}
+              className={`rounded-full px-4 py-2 text-xs tracking-[0.14em] uppercase transition ${
+                cat === c ? 'bg-[#0A0A0A] text-[#E8D5A3]' : 'border border-[#D6CDB8] bg-[#FFFDF8] text-[#4C463C] hover:border-[#C4A35A]'
+              }`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+
         {isLoading && !data ? (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {[1, 2, 3].map((i) => <div key={i} className="h-80 animate-pulse rounded-2xl bg-[#E6E0D4]" />)}
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {posts.map((post) => (
-              <Link key={post.id} to={`/journal/${post.slug}`} className="group overflow-hidden rounded-2xl border border-[#C4A35A]/25 bg-[#FFFDF8] transition hover:border-[#C4A35A]">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((post) => (
+              <Link key={post.id} to={`/journal/${post.slug}`} className="group flex flex-col overflow-hidden rounded-2xl border border-[#C4A35A]/25 bg-[#FFFDF8] transition hover:border-[#C4A35A] hover:shadow-lg">
                 {post.featured_image_url ? (
                   <img src={post.featured_image_url} alt={post.title} className="luxury-photo aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105" />
                 ) : null}
-                <div className="p-6">
-                  <p className="text-[10px] tracking-[0.2em] text-[#8A6D2F] uppercase">{post.category || 'Journal'}</p>
+                <div className="flex flex-1 flex-col p-6">
+                  <div className="flex items-center justify-between text-[10px] tracking-[0.2em] text-[#8A6D2F] uppercase">
+                    <span>{post.category || 'Journal'}</span>
+                    {post.reading_time ? <span>{post.reading_time} min read</span> : null}
+                  </div>
                   <h2 className="mt-2 font-accent text-2xl group-hover:text-[#8A6D2F]">{post.title}</h2>
-                  {post.excerpt ? <p className="mt-2 line-clamp-2 text-sm text-[#4C463C]">{post.excerpt}</p> : null}
+                  {post.excerpt ? <p className="mt-2 line-clamp-3 text-sm text-[#4C463C]">{post.excerpt}</p> : null}
+                  {post.author_name ? (
+                    <p className="mt-auto pt-4 text-xs text-[#8A6D2F]">By {post.author_name}</p>
+                  ) : null}
                 </div>
               </Link>
             ))}
@@ -209,6 +235,11 @@ export function JournalDetailPage() {
   const post = data?.post || fallbackPost;
   if (isLoading && !post) return <div className="wash-paper min-h-screen pt-36 text-center">Loading...</div>;
   if (!post) return <div className="wash-paper min-h-screen pt-36 text-center">Article not found.</div>;
+
+  const rawBody = post.content || post.excerpt || '';
+  const renderedHtml = /<[a-z][\s\S]*>/i.test(rawBody) ? rawBody : (marked.parse(rawBody) as string);
+  const related = FALLBACK_BLOG_POSTS.filter((p) => p.slug !== post.slug).slice(0, 3);
+
   return (
     <article className="wash-paper min-h-screen">
       <PagePhotoHero
@@ -217,16 +248,38 @@ export function JournalDetailPage() {
         title={post.title}
         subtitle={post.excerpt || undefined}
         image={post.featured_image_url || 'https://res.cloudinary.com/hqxti5zm/image/upload/v1787140694/sacred-himalaya/theme-festivals.jpg'}
-      />
+      >
+        <div className="flex flex-wrap gap-4 text-xs text-[#E8D5A3]">
+          {post.author_name ? <span className="inline-flex items-center gap-1.5"><User className="h-3.5 w-3.5 text-[#C4A35A]" /> {post.author_name}</span> : null}
+          {post.reading_time ? <span className="inline-flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 text-[#C4A35A]" /> {post.reading_time} min read</span> : null}
+        </div>
+      </PagePhotoHero>
       <div className="container max-w-3xl py-16">
         <Link to="/journal" className="inline-flex items-center gap-2 text-xs tracking-[0.2em] text-[#8A6D2F] uppercase hover:underline">
           <ArrowLeft className="h-3.5 w-3.5" /> All Journal Stories
         </Link>
         <div
-          className="prose prose-stone mt-8 max-w-none leading-relaxed"
-          dangerouslySetInnerHTML={{ __html: post.content || `<p>${post.excerpt || ''}</p>` }}
+          className="mt-8 space-y-5 text-base leading-relaxed text-[#2C2822] [&_h2]:mt-8 [&_h2]:font-accent [&_h2]:text-3xl [&_h2]:text-[#0A0A0A] [&_h3]:mt-6 [&_h3]:font-accent [&_h3]:text-2xl [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-2"
+          dangerouslySetInnerHTML={{ __html: renderedHtml }}
         />
       </div>
+
+      <section className="wash-dusk border-t border-[#C4A35A]/25 py-16">
+        <div className="container">
+          <h2 className="font-accent text-3xl">More from the Bhutan Journal</h2>
+          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {related.map((r) => (
+              <Link key={r.id} to={`/journal/${r.slug}`} className="group overflow-hidden rounded-2xl border border-[#C4A35A]/25 bg-[#FFFDF8]">
+                {r.featured_image_url ? <img src={r.featured_image_url} alt={r.title} className="luxury-photo aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105" /> : null}
+                <div className="p-5">
+                  <p className="text-[10px] tracking-[0.2em] text-[#8A6D2F] uppercase">{r.category}</p>
+                  <h3 className="mt-1 font-accent text-xl group-hover:text-[#8A6D2F]">{r.title}</h3>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
     </article>
   );
 }
