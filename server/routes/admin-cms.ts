@@ -179,6 +179,10 @@ adminCmsRouter.patch('/admin/blog/:id', requireAuth(Permissions.BLOG_EDIT), asyn
 adminCmsRouter.delete('/admin/blog/:id', requireAuth(Permissions.BLOG_DELETE), async (req, res) => {
   const supabase = createAdminClient();
   const { error } = await supabase.from('blog_posts').delete().eq('id', req.params.id);
+  if (error && isDbUnreachable(error)) {
+    localStore.posts = localStore.posts.filter((p) => p.id !== req.params.id);
+    return res.json({ success: true });
+  }
   if (error) return res.status(500).json({ error: error.message });
   return res.json({ success: true });
 });

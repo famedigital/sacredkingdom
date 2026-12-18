@@ -27,7 +27,7 @@ import {
 import { SharePortalPage } from '@/pages/public/SharePortalPage';
 
 // Admin & Ops Pages
-import { AdminLoginPage } from '@/pages/admin/AdminLoginPage';
+import { AdminForgotPasswordPage, AdminLoginPage } from '@/pages/admin/AdminLoginPage';
 import { AdminShell } from '@/components/admin/AdminShell';
 import { AdminDashboardPage } from '@/pages/admin/AdminDashboardPage';
 import { AdminToursPage } from '@/pages/admin/AdminToursPage';
@@ -133,6 +133,7 @@ export function App() {
 
           {/* Admin Auth */}
           <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/admin/forgot-password" element={<AdminForgotPasswordPage />} />
 
           {/* Admin & Operations Command Center */}
           <Route path="/admin" element={<AdminShell />}>

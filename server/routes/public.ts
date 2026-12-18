@@ -110,6 +110,16 @@ publicRouter.get('/public/tours', async (req, res) => {
     }
 
     const { data, error } = await query;
+    if (error && isDbUnreachable(error)) {
+      let tours = localStore.tours.filter((t) => t.is_active !== false);
+      if (category && category !== 'all') {
+        tours = tours.filter((t) => String(t.category || '').toLowerCase().includes(category.toLowerCase()));
+      }
+      if (search) {
+        tours = tours.filter((t) => t.title?.toLowerCase().includes(search) || t.tagline?.toLowerCase().includes(search));
+      }
+      return res.json({ tours });
+    }
     if (error) return res.status(500).json({ error: error.message });
 
     let tours = data || [];
@@ -137,6 +147,12 @@ publicRouter.get('/public/tours/:slug', async (req, res) => {
       .eq('slug', req.params.slug)
       .maybeSingle();
 
+    if (error && isDbUnreachable(error)) {
+      const localTour = localStore.tours.find((t) => t.slug === req.params.slug);
+      if (!localTour) return res.status(404).json({ error: 'Tour not found' });
+      const localRelated = localStore.tours.filter((t) => t.id !== localTour.id).slice(0, 3);
+      return res.json({ tour: localTour, related: localRelated });
+    }
     if (error) return res.status(500).json({ error: error.message });
     if (!tour) return res.status(404).json({ error: 'Tour not found' });
 
@@ -282,6 +298,25 @@ publicRouter.post('/booking-request', async (req, res) => {
       .select()
       .single();
 
+    if (error && isDbUnreachable(error)) {
+      const clientId = `c-${Date.now()}`;
+      const localBooking = {
+        id: `b-${Date.now()}`,
+        booking_number: bookingNumber,
+        client_id: clientId,
+        client_name: name,
+        client_email: email,
+        client_phone: body.client_phone || body.phone || null,
+        number_of_travelers: Number(body.number_of_travelers || body.travelers || 2),
+        travel_date: body.travel_date || null,
+        custom_requests: body.custom_requests || body.message || null,
+        status: 'pending',
+        total_amount: Number(body.number_of_travelers || 2) * 4250,
+      };
+      localStore.bookings.unshift(localBooking);
+      localStore.clients.unshift({ id: clientId, name, email, phone: localBooking.client_phone, source: 'website', bookings: [localBooking] });
+      return res.status(201).json({ success: true, booking: localBooking });
+    }
     if (error) return res.status(500).json({ error: error.message });
 
     const brand = await getBrandInfo();
@@ -324,6 +359,21 @@ publicRouter.post('/contact', async (req, res) => {
       .select()
       .single();
 
+    if (error && isDbUnreachable(error)) {
+      const localInq = {
+        id: `inq-${Date.now()}`,
+        name,
+        email,
+        phone: body.phone || null,
+        subject: body.subject || 'Website Inquiry',
+        message,
+        status: 'new',
+        priority: 'normal',
+        created_at: new Date().toISOString(),
+      };
+      localStore.inquiries.unshift(localInq);
+      return res.status(201).json({ success: true, inquiry: localInq });
+    }
     if (error) return res.status(500).json({ error: error.message });
     return res.status(201).json({ success: true, inquiry });
   } catch (err) {
@@ -341,6 +391,13 @@ publicRouter.get('/share/itinerary/:token', async (req, res) => {
       .eq('is_active', true)
       .maybeSingle();
 
+    if (error && isDbUnreachable(error)) {
+      const s = localStore.shareLinks[req.params.token];
+      if (!s) return res.status(404).json({ error: 'Shared itinerary not found' });
+      const b = localStore.bookings.find((bk) => bk.id === s.booking_id);
+      const t = b?.tour_id ? localStore.tours.find((tr) => tr.id === b.tour_id) : localStore.tours[0];
+      return res.json({ share: { ...s, bookings: { ...b, tours: t } } });
+    }
     if (error || !share) return res.status(404).json({ error: 'Shared itinerary not found' });
     return res.json({ share });
   } catch (err) {
@@ -357,6 +414,10 @@ publicRouter.get('/share/tour/:token', async (req, res) => {
       .or(`naked_share_token.eq.${req.params.token},slug.eq.${req.params.token}`)
       .maybeSingle();
 
+    if (error && isDbUnreachable(error)) {
+      const localTour = localStore.tours.find((t) => t.naked_share_token === req.params.token || t.slug === req.params.token);
+      return localTour ? res.json({ tour: localTour }) : res.status(404).json({ error: 'Shared tour not found' });
+    }
     if (error || !tour) return res.status(404).json({ error: 'Shared tour not found' });
     return res.json({ tour });
   } catch (err) {
