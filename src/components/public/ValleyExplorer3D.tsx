@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowUpRight, Mountain, Sun } from 'lucide-react';
 import { BHUTAN_VALLEYS } from '@/lib/brand';
 import { FolioChapter } from '@/components/motion/KineticPrimitives';
-import { HimalayanTerrainCanvas } from '@/components/three/HimalayanTerrainCanvas';
+
+const HimalayanTerrainCanvas = lazy(() =>
+  import('@/components/three/HimalayanTerrainCanvas').then((m) => ({ default: m.HimalayanTerrainCanvas }))
+);
 
 export function ValleyExplorer3D() {
   const [selectedSlug, setSelectedSlug] = useState(BHUTAN_VALLEYS[0].slug);
@@ -12,7 +15,9 @@ export function ValleyExplorer3D() {
 
   return (
     <section className="wash-obsidian relative overflow-hidden py-20 md:py-28">
-      <HimalayanTerrainCanvas className="pointer-events-none absolute inset-0 opacity-35" intensity={0.75} />
+      <Suspense fallback={null}>
+        <HimalayanTerrainCanvas className="pointer-events-none absolute inset-0 opacity-35" intensity={0.75} />
+      </Suspense>
 
       <div className="container relative z-10">
         <FolioChapter index="03" label="The Kingdom Folio · Interactive Valleys" dark />

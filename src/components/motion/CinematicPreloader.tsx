@@ -12,7 +12,7 @@ export function CinematicPreloader() {
     const timer = window.setTimeout(() => {
       sessionStorage.setItem('skt_preloader_seen', '1');
       setVisible(false);
-    }, 1500);
+    }, 550);
     return () => window.clearTimeout(timer);
   }, [visible]);
 

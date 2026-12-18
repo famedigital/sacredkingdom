@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Compass, Sparkles } from 'lucide-react';
-import { HimalayanTerrainCanvas } from '@/components/three/HimalayanTerrainCanvas';
 import { MagneticButton } from '@/components/motion/KineticPrimitives';
 import type { HeroSlide } from '@/hooks/usePublicData';
 import { focalToObjectPosition } from '@/lib/utils';
+
+const HimalayanTerrainCanvas = lazy(() =>
+  import('@/components/three/HimalayanTerrainCanvas').then((m) => ({ default: m.HimalayanTerrainCanvas }))
+);
 
 const FALLBACK_SLIDES: HeroSlide[] = [
   {
@@ -75,8 +78,10 @@ export function Hero3DStage({
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/45 to-black/50" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0A0A0A]/80 via-transparent to-transparent" />
 
-      {/* 3D Three.js Himalayan Topographic Ridge & Golden Dust */}
-      <HimalayanTerrainCanvas className="pointer-events-none absolute inset-0 z-10 h-full w-full opacity-90" />
+      {/* 3D Three.js Himalayan Topographic Ridge & Golden Dust (Lazy loaded) */}
+      <Suspense fallback={null}>
+        <HimalayanTerrainCanvas className="pointer-events-none absolute inset-0 z-10 h-full w-full opacity-90" />
+      </Suspense>
 
       {/* Foreground Content */}
       <div className="container relative z-20 flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">

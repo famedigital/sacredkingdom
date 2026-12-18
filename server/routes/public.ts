@@ -4,6 +4,7 @@ import { getBrandInfo, normalizeCompanyName } from '../lib/brand.js';
 import { upsertMasterClient } from '../lib/clients.js';
 import { sendMail } from '../lib/email.js';
 import { isDbUnreachable, localStore } from '../lib/local-store.js';
+import { getRamCache, setRamCache } from '../lib/ram-cache.js';
 
 export const publicRouter = Router();
 
@@ -28,6 +29,10 @@ publicRouter.get('/brand', async (_req, res) => {
 });
 
 publicRouter.get('/public/home', async (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
+  const cached = getRamCache<Record<string, unknown>>('public:home');
+  if (cached) return res.json(cached);
+
   try {
     const supabase = createAdminClient();
     const [slidesRes, toursRes, testimonialsRes, blogRes, contentRes, brand] = await Promise.all([
@@ -63,14 +68,15 @@ publicRouter.get('/public/home', async (_req, res) => {
     ]);
 
     if (toursRes.error && isDbUnreachable(toursRes.error)) {
-      return res.json({
+      const fallbackHome = {
         brand,
         heroSlides: localStore.heroSlides,
         featuredTours: localStore.tours,
         testimonials: [],
         journalPosts: localStore.posts,
         content: {},
-      });
+      };
+      return res.json(setRamCache('public:home', fallbackHome));
     }
 
     const contentMap: Record<string, unknown> = {};
@@ -78,14 +84,16 @@ publicRouter.get('/public/home', async (_req, res) => {
       contentMap[row.page_type] = row.content;
     }
 
-    return res.json({
-      brand,
-      heroSlides: slidesRes.data || [],
-      featuredTours: toursRes.data || [],
-      testimonials: testimonialsRes.data || [],
-      journalPosts: blogRes.data || [],
-      content: contentMap,
-    });
+    return res.json(
+      setRamCache('public:home', {
+        brand,
+        heroSlides: slidesRes.data || [],
+        featuredTours: toursRes.data || [],
+        testimonials: testimonialsRes.data || [],
+        journalPosts: blogRes.data || [],
+        content: contentMap,
+      })
+    );
   } catch (err) {
     console.error('[public/home]', err);
     return res.status(500).json({ error: 'Failed to load homepage data' });
@@ -170,6 +178,10 @@ publicRouter.get('/public/tours/:slug', async (req, res) => {
 });
 
 publicRouter.get('/public/blog', async (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
+  const cached = getRamCache<{ posts: unknown[] }>('public:blog');
+  if (cached) return res.json(cached);
+
   try {
     const supabase = createAdminClient();
     const { data, error } = await supabase
@@ -178,11 +190,11 @@ publicRouter.get('/public/blog', async (_req, res) => {
       .eq('is_published', true)
       .order('published_at', { ascending: false });
 
-    if (error && isDbUnreachable(error)) return res.json({ posts: localStore.posts });
+    if (error && isDbUnreachable(error)) return res.json(setRamCache('public:blog', { posts: localStore.posts }));
     if (error) return res.status(500).json({ error: error.message });
-    return res.json({ posts: (data && data.length > 0) ? data : localStore.posts });
+    return res.json(setRamCache('public:blog', { posts: (data && data.length > 0) ? data : localStore.posts }));
   } catch (err) {
-    return res.json({ posts: localStore.posts });
+    return res.json(setRamCache('public:blog', { posts: localStore.posts }));
   }
 });
 

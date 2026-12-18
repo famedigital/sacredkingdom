@@ -1,7 +1,10 @@
-import type { ReactNode } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { HimalayanTerrainCanvas } from '@/components/three/HimalayanTerrainCanvas';
 import { FolioChapter, KineticHeadline } from '@/components/motion/KineticPrimitives';
+
+const HimalayanTerrainCanvas = lazy(() =>
+  import('@/components/three/HimalayanTerrainCanvas').then((m) => ({ default: m.HimalayanTerrainCanvas }))
+);
 
 export function PagePhotoHero({
   index = '01',
@@ -29,7 +32,9 @@ export function PagePhotoHero({
         className="luxury-photo pointer-events-none absolute inset-0 h-full w-full object-cover"
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/55 to-black/45" />
-      <HimalayanTerrainCanvas className="pointer-events-none absolute inset-0 opacity-65" intensity={0.65} />
+      <Suspense fallback={null}>
+        <HimalayanTerrainCanvas className="pointer-events-none absolute inset-0 opacity-65" intensity={0.65} />
+      </Suspense>
 
       <div className="container relative z-10">
         <FolioChapter index={index} label={eyebrow} dark />
