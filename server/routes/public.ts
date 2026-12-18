@@ -101,10 +101,15 @@ publicRouter.get('/public/home', async (_req, res) => {
 });
 
 publicRouter.get('/public/tours', async (req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600');
+  const category = String(req.query.category || '').trim();
+  const search = String(req.query.q || '').trim().toLowerCase();
+  const cacheKey = `public:tours:${category || 'all'}:${search}`;
+  const cached = getRamCache<{ tours: unknown[] }>(cacheKey);
+  if (cached) return res.json(cached);
+
   try {
     const supabase = createAdminClient();
-    const category = String(req.query.category || '').trim();
-    const search = String(req.query.q || '').trim().toLowerCase();
 
     let query = supabase
       .from('tours')
@@ -126,7 +131,7 @@ publicRouter.get('/public/tours', async (req, res) => {
       if (search) {
         tours = tours.filter((t) => t.title?.toLowerCase().includes(search) || t.tagline?.toLowerCase().includes(search));
       }
-      return res.json({ tours });
+      return res.json(setRamCache(cacheKey, { tours }));
     }
     if (error) return res.status(500).json({ error: error.message });
 
@@ -140,7 +145,7 @@ publicRouter.get('/public/tours', async (req, res) => {
           t.category?.toLowerCase().includes(search)
       );
     }
-    return res.json({ tours });
+    return res.json(setRamCache(cacheKey, { tours }));
   } catch (err) {
     return res.status(500).json({ error: (err as Error).message });
   }

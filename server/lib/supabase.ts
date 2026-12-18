@@ -4,6 +4,13 @@ import { env } from './env.js';
 let adminInstance: SupabaseClient | null = null;
 let publicInstance: SupabaseClient | null = null;
 
+function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit) {
+  return fetch(input, {
+    ...init,
+    signal: init?.signal ?? AbortSignal.timeout(2500),
+  });
+}
+
 export function createAdminClient(): SupabaseClient {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
     throw new Error('Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in environment');
@@ -11,6 +18,7 @@ export function createAdminClient(): SupabaseClient {
   if (!adminInstance) {
     adminInstance = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
       auth: { autoRefreshToken: false, persistSession: false },
+      global: { fetch: fetchWithTimeout },
     });
   }
   return adminInstance;

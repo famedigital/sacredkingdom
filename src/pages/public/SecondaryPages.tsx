@@ -11,6 +11,7 @@ import { BhutanSeasonMatrix } from '@/components/public/BhutanSeasonMatrix';
 import { FlightGatewaysSection } from '@/components/public/FlightGatewaysSection';
 import { ParallaxPlate } from '@/components/motion/KineticPrimitives';
 import { FALLBACK_BLOG_POSTS } from '@/lib/fallback-data';
+import { optimizeCloudinaryUrl } from '@/lib/utils';
 
 export function AboutPage() {
   return (
@@ -206,7 +207,7 @@ export function JournalPage() {
             {filtered.map((post) => (
               <Link key={post.id} to={`/journal/${post.slug}`} className="group flex flex-col overflow-hidden rounded-2xl border border-[#C4A35A]/25 bg-[#FFFDF8] transition hover:border-[#C4A35A] hover:shadow-lg">
                 {post.featured_image_url ? (
-                  <img src={post.featured_image_url} alt={post.title} className="luxury-photo aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105" />
+                  <img src={optimizeCloudinaryUrl(post.featured_image_url, 800)} alt={post.title} loading="lazy" className="luxury-photo aspect-[16/10] w-full object-cover transition duration-500 group-hover:scale-105" />
                 ) : null}
                 <div className="flex flex-1 flex-col p-6">
                   <div className="flex items-center justify-between text-[10px] tracking-[0.2em] text-[#8A6D2F] uppercase">

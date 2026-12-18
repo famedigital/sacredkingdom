@@ -19,3 +19,11 @@ export function focalToObjectPosition(x?: number | null, y?: number | null) {
   const fy = typeof y === 'number' ? Math.max(0, Math.min(100, y)) : 50;
   return `${fx}% ${fy}%`;
 }
+
+export function optimizeCloudinaryUrl(url?: string | null, width = 1200): string {
+  if (!url) return '/og-default.jpg';
+  if (url.includes('res.cloudinary.com') && url.includes('/image/upload/') && !url.includes('f_auto')) {
+    return url.replace('/image/upload/', `/image/upload/f_auto,q_auto,w_${width},c_limit/`);
+  }
+  return url;
+}

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Compass, Sparkles } from 'lucide-react';
 import { MagneticButton } from '@/components/motion/KineticPrimitives';
 import type { HeroSlide } from '@/hooks/usePublicData';
-import { focalToObjectPosition } from '@/lib/utils';
+import { focalToObjectPosition, optimizeCloudinaryUrl } from '@/lib/utils';
 
 const HimalayanTerrainCanvas = lazy(() =>
   import('@/components/three/HimalayanTerrainCanvas').then((m) => ({ default: m.HimalayanTerrainCanvas }))
@@ -63,8 +63,9 @@ export function Hero3DStage({
       <AnimatePresence mode="sync">
         <motion.img
           key={current.id}
-          src={current.image_url}
+          src={optimizeCloudinaryUrl(current.image_url, 1440)}
           alt={current.title || 'Bhutan'}
+          fetchPriority="high"
           initial={{ opacity: 0, scale: 1.07 }}
           animate={{ opacity: 0.72, scale: 1.0 }}
           exit={{ opacity: 0 }}

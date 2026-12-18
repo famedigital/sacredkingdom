@@ -2,10 +2,10 @@ import { Link } from 'react-router-dom';
 import { ArrowUpRight, Clock } from 'lucide-react';
 import { SpecularCard } from '@/components/motion/KineticPrimitives';
 import type { Tour } from '@/hooks/usePublicData';
-import { focalToObjectPosition, formatCurrency } from '@/lib/utils';
+import { focalToObjectPosition, formatCurrency, optimizeCloudinaryUrl } from '@/lib/utils';
 
 export function TourCard2027({ tour }: { tour: Tour }) {
-  const image = tour.hero_image_url || tour.thumbnail_url || '/og-default.jpg';
+  const image = optimizeCloudinaryUrl(tour.hero_image_url || tour.thumbnail_url || '/og-default.jpg', 800);
   const showPrice = tour.show_price !== false && tour.price != null;
 
   return (

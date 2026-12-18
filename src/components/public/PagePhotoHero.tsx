@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { FolioChapter, KineticHeadline } from '@/components/motion/KineticPrimitives';
+import { optimizeCloudinaryUrl } from '@/lib/utils';
 
 const HimalayanTerrainCanvas = lazy(() =>
   import('@/components/three/HimalayanTerrainCanvas').then((m) => ({ default: m.HimalayanTerrainCanvas }))
@@ -24,8 +25,9 @@ export function PagePhotoHero({
   return (
     <section className="relative flex min-h-[62svh] items-end overflow-hidden bg-[#0A0A0A] pt-32 pb-16 text-[#F4F1EA]">
       <motion.img
-        src={image}
+        src={optimizeCloudinaryUrl(image, 1440)}
         alt={title}
+        fetchPriority="high"
         initial={{ scale: 1.08, opacity: 0.4 }}
         animate={{ scale: 1.0, opacity: 0.65 }}
         transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}

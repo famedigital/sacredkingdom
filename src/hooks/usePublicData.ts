@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
+import { FALLBACK_BLOG_POSTS, FALLBACK_TESTIMONIALS, FALLBACK_TOURS } from '@/lib/fallback-data';
 
 export interface Tour {
   id: string;
@@ -86,7 +87,23 @@ export function useHomeData() {
   return useQuery({
     queryKey: ['public', 'home'],
     queryFn: () => apiFetch<HomePayload>('/api/public/home'),
-    staleTime: 60 * 1000,
+    staleTime: 5 * 60 * 1000,
+    placeholderData: {
+      brand: {
+        name: 'Sacred Kingdom Travel',
+        tagline: 'Private Journeys Across the Thunder Dragon Kingdom',
+        email: 'info@sacredkingdom.travel',
+        phone: '+975 17 00 00 00',
+        whatsapp: '',
+        address: 'Thimphu, Kingdom of Bhutan',
+        logoUrl: '/brand/logo-3d-quiet-luxury.png',
+      },
+      heroSlides: [],
+      featuredTours: FALLBACK_TOURS,
+      testimonials: FALLBACK_TESTIMONIALS,
+      journalPosts: FALLBACK_BLOG_POSTS,
+      content: {},
+    },
   });
 }
 
@@ -99,15 +116,20 @@ export function usePublicTours(category = 'all', q = '') {
       if (q) params.set('q', q);
       return apiFetch<{ tours: Tour[] }>(`/api/public/tours?${params.toString()}`);
     },
-    staleTime: 60 * 1000,
+    staleTime: 5 * 60 * 1000,
+    placeholderData: { tours: FALLBACK_TOURS },
   });
 }
 
 export function usePublicTour(slug: string) {
+  const fallbackTour = FALLBACK_TOURS.find((t) => t.slug === slug);
   return useQuery({
     queryKey: ['public', 'tour', slug],
     queryFn: () => apiFetch<{ tour: Tour; related: Tour[] }>(`/api/public/tours/${slug}`),
     enabled: Boolean(slug),
+    placeholderData: fallbackTour
+      ? { tour: fallbackTour, related: FALLBACK_TOURS.filter((t) => t.slug !== slug).slice(0, 3) }
+      : undefined,
   });
 }
 
@@ -115,14 +137,17 @@ export function usePublicBlog() {
   return useQuery({
     queryKey: ['public', 'blog'],
     queryFn: () => apiFetch<{ posts: BlogPost[] }>('/api/public/blog'),
-    staleTime: 60 * 1000,
+    staleTime: 5 * 60 * 1000,
+    placeholderData: { posts: FALLBACK_BLOG_POSTS },
   });
 }
 
 export function usePublicBlogPost(slug: string) {
+  const fallbackPost = FALLBACK_BLOG_POSTS.find((p) => p.slug === slug);
   return useQuery({
     queryKey: ['public', 'blog', slug],
     queryFn: () => apiFetch<{ post: BlogPost }>(`/api/public/blog/${slug}`),
     enabled: Boolean(slug),
+    placeholderData: fallbackPost ? { post: fallbackPost } : undefined,
   });
 }
